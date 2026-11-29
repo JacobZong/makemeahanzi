@@ -1,0 +1,27 @@
+# Fork-only: keeps master in step with skishore/makemeahanzi.
+# Weekly (Mon 04:17 JST) + manual. GitHub emails the owner if a run fails
+# (e.g. a merge conflict). The last step re-enables this workflow so the
+# 60-day inactivity auto-disable never kicks in while upstream is quiet.
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: '17 19 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge upstream into master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh repo sync "$GITHUB_REPOSITORY" --branch master
+      - name: Keep the schedule alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/sync-upstream.yml/enable"
